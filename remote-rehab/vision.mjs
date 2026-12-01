@@ -435,8 +435,13 @@ function stopVision(errorKey = null) {
   setStatus('visionOff'); updateControls();
 }
 
+window.addEventListener('app:camera-starting', (event) => {
+  if (event.detail?.owner !== 'vision' && (starting || running || previewOnly)) stopVision();
+});
+
 async function startVision() {
   const token = ++generation;
+  window.dispatchEvent(new CustomEvent('app:camera-starting', { detail: { owner: 'vision' } }));
   starting = true; previewOnly = false; errorEl.hidden = true; tracks = []; nextTrackId = 1;
   setStatus('visionStarting'); updateControls();
   let cameraStream = null;
