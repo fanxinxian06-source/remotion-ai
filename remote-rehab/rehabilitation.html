@@ -28,7 +28,26 @@ h1{margin:7px 0 8px;font-size:clamp(25px,4vw,40px);line-height:1.12;letter-spaci
 .frame-wrap{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 8px 28px #15344b0c}
 iframe{display:block;width:100%;height:650px;min-height:650px;border:0;background:#f4f7fa}
 .privacy{margin:10px 2px 0;color:var(--muted);font-size:11px}
+.rhythm-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.8fr);gap:24px;align-items:center;margin:18px 0;padding:clamp(18px,3vw,30px);border:1px solid #c9e6e2;border-radius:16px;background:linear-gradient(125deg,#f0fbf9,#fff 68%);box-shadow:0 10px 28px #16324c0a}
+.rhythm-card h2{margin:6px 0;font-size:clamp(21px,3vw,29px);line-height:1.2}
+.rhythm-card p{max-width:560px;margin:8px 0;color:var(--muted)}
+.rhythm-tip{font-size:11px}
+.rhythm-console{padding:18px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.rhythm-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.rhythm-phase{padding:5px 9px;border-radius:999px;background:#e8f7f4;color:var(--teal);font-weight:800}
+.rhythm-clock{display:block;margin:10px 0;text-align:center;color:var(--navy);font-size:clamp(48px,8vw,66px);font-variant-numeric:tabular-nums;font-weight:800;letter-spacing:-.05em;line-height:1.1}
+.rhythm-progress{display:block;width:100%;height:8px;accent-color:var(--teal)}
+.rhythm-settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.rhythm-settings label{display:grid;gap:5px;color:var(--muted);font-size:11px}
+.rhythm-settings input{width:100%;min-width:0;padding:9px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font:inherit;font-size:14px}
+.rhythm-settings input:focus-visible,.rhythm-actions button:focus-visible{outline:3px solid #28a99c;outline-offset:2px}
+.rhythm-actions{display:flex;gap:8px}
+.rhythm-actions button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.rhythm-actions button:first-child{border-color:var(--teal);background:var(--teal);color:#fff}
+.rhythm-actions button:disabled{opacity:.55;cursor:not-allowed}
+.rhythm-status{min-height:20px;margin:10px 0 0;color:var(--muted);font-size:11px}
 @media(max-width:700px){.topbar{align-items:flex-start;flex-wrap:wrap}.nav{width:100%;margin-left:0}.nav a{flex:1;text-align:center}.intro{display:block}.course{display:inline-block;margin-top:12px}main{padding-top:17px}iframe{min-height:620px}}
+@media(max-width:700px){.rhythm-card{grid-template-columns:1fr;gap:12px}.rhythm-console{padding:14px}.rhythm-settings{gap:6px}.rhythm-settings label{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -54,6 +73,26 @@ iframe{display:block;width:100%;height:650px;min-height:650px;border:0;backgroun
   <div class="course">课程项目：《AI康复实训及远程康复与数字治疗设备》</div>
  </section>
  <p class="notice" role="note">课程项目概念演示：页面中的训练记录、设备状态和生理数值均为合成示例，并非真实患者、课程实测或临床结果。摄像头默认关闭；只有点击各演示中的启动按钮才会请求权限，视频仅在浏览器本地处理，不录制、不上传。骨骼关键点、角度评分与脉搏估算仅作技术演示，不是康复评估或医疗建议。</p>
+ <section class="rhythm-card" aria-labelledby="rhythm-title">
+  <div>
+   <div class="eyebrow">LOCAL TRAINING RHYTHM · NO DATA SAVED</div>
+   <h2 id="rhythm-title">康复节奏器</h2>
+   <p>把已有计划拆成“练习—休息”的专注片段。计时在本机运行，不需要摄像头、账号或网络连接。</p>
+   <p class="rhythm-tip">示例数值只是界面演示，不是运动建议或治疗方案；请按康复专业人员为你制定的计划自行调整。</p>
+  </div>
+  <div class="rhythm-console" id="rhythmTimer">
+   <div class="rhythm-meta"><span class="rhythm-phase" id="rhythmPhase" role="status" aria-live="polite">准备练习</span><span id="rhythmRound">第 1 / 3 轮</span></div>
+   <time class="rhythm-clock" id="rhythmClock" aria-live="off">00:30</time>
+   <progress class="rhythm-progress" id="rhythmProgress" max="30" value="30" aria-label="当前阶段剩余时间"></progress>
+   <div class="rhythm-settings">
+    <label>练习时长（秒）<input id="rhythmWork" type="number" min="5" max="600" step="5" value="30" inputmode="numeric"></label>
+    <label>休息时长（秒）<input id="rhythmRest" type="number" min="0" max="300" step="5" value="15" inputmode="numeric"></label>
+    <label>循环轮数<input id="rhythmRounds" type="number" min="1" max="20" step="1" value="3" inputmode="numeric"></label>
+   </div>
+   <div class="rhythm-actions"><button type="button" id="rhythmToggle" aria-pressed="false">开始</button><button type="button" id="rhythmReset">重置</button></div>
+   <p class="rhythm-status" id="rhythmStatus" role="status" aria-live="polite">按自己的康复计划设置节奏后开始。</p>
+  </div>
+ </section>
  <section class="frame-wrap" aria-label="远程康复交互演示">
   <iframe title="远程康复训练与摄像头本地演示" src="index.html?edge=1&amp;full=1&amp;view=rehab" allow="camera"></iframe>
  </section>
@@ -72,6 +111,57 @@ rehabFrame.addEventListener('load', () => {
  if (window.ResizeObserver) new ResizeObserver(resizeRehabFrame).observe(rehabFrame.contentDocument.documentElement);
 });
 window.addEventListener('resize', resizeRehabFrame);
+</script>
+<script>
+(() => {
+ const $=id=>document.getElementById(id);
+ const work=$('rhythmWork'),rest=$('rhythmRest'),rounds=$('rhythmRounds'),clock=$('rhythmClock'),phaseLabel=$('rhythmPhase'),roundLabel=$('rhythmRound'),progress=$('rhythmProgress'),toggle=$('rhythmToggle'),status=$('rhythmStatus');
+ let phase='work',round=1,remaining=Number(work.value),phaseLength=remaining,deadline=0,interval=0,running=false;
+ const totalRounds=()=>Math.min(20,Math.max(1,Number.parseInt(rounds.value,10)||1));
+ const seconds=(input,fallback,min,max)=>{const parsed=Number.parseInt(input.value,10);return Math.min(max,Math.max(min,Number.isFinite(parsed)?parsed:fallback))};
+ const format=value=>`${String(Math.floor(value/60)).padStart(2,'0')}:${String(value%60).padStart(2,'0')}`;
+ function paint(){
+  clock.textContent=format(remaining);progress.max=Math.max(1,phaseLength);progress.value=remaining;
+  roundLabel.textContent=phase==='done'?'已完成':`第 ${round} / ${totalRounds()} 轮`;
+  const phaseText=phase==='work'?(running?'练习中':'准备练习'):phase==='rest'?'休息中':'本轮完成';
+  if(phaseLabel.textContent!==phaseText)phaseLabel.textContent=phaseText;
+  toggle.textContent=running?'暂停':phase==='done'?'再来一轮':remaining<phaseLength?'继续':'开始';
+  toggle.setAttribute('aria-pressed',String(running));
+  [work,rest,rounds].forEach(input=>input.disabled=running);
+ }
+ function setPhase(next){
+  phase=next;remaining=phase==='work'?seconds(work,30,5,600):seconds(rest,15,0,300);phaseLength=remaining;
+  if(phase==='rest'&&remaining===0){round++;setPhase('work');return}
+  status.textContent=phase==='rest'?'练习片段结束，进入休息。':'开始下一练习片段。';
+  paint();
+ }
+ function finish(){
+  running=false;clearInterval(interval);interval=0;phase='done';remaining=0;phaseLength=Math.max(1,phaseLength);
+  phaseLabel.textContent='本轮完成';status.textContent='计时结束。按你的计划决定是否继续。';paint();
+ }
+ function tick(){
+  remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));paint();
+  if(remaining>0)return;
+  if(phase==='work'){
+   if(round>=totalRounds()){finish();return}
+   setPhase('rest');
+  }else{round++;setPhase('work')}
+  deadline=Date.now()+remaining*1000;
+  if(remaining===0)tick();
+ }
+ function reset(){
+  clearInterval(interval);interval=0;running=false;phase='work';round=1;
+  remaining=seconds(work,30,5,600);phaseLength=remaining;status.textContent='计时已重置。按自己的康复计划设置节奏后开始。';paint();
+ }
+ toggle.addEventListener('click',()=>{
+  if(running){remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));running=false;clearInterval(interval);interval=0;status.textContent='已暂停。';paint();return}
+  if(phase==='done')reset();
+  running=true;deadline=Date.now()+remaining*1000;status.textContent='计时进行中；如感到不适，请停止并遵循专业人员建议。';paint();interval=window.setInterval(tick,200);tick();
+ });
+ $('rhythmReset').addEventListener('click',reset);
+ [work,rest,rounds].forEach(input=>input.addEventListener('change',reset));
+ paint();
+})();
 </script>
 </body>
 </html>

@@ -90,9 +90,50 @@ assert.ok(/@keyframes signalPulse/.test(html) && /@keyframes packet/.test(html),
 assert.ok(html.includes('aria-live="polite"') && html.includes('role="dialog"'), 'dynamic updates and scenario dialog expose accessibility roles');
 assert.ok(html.includes('@media(max-width:700px)') && html.includes('prefers-reduced-motion:reduce'), 'mobile and reduced-motion styles exist');
 new vm.Script(route, { filename: fileURLToPath(new URL('./route.js', import.meta.url)) });
-for (const [, source] of rehabPage.matchAll(/<script>([\s\S]*?)<\/script>/gi)) new vm.Script(source);
+const rehabScripts = [...rehabPage.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
+for (const [, source] of rehabScripts) new vm.Script(source);
+const rhythmScript = rehabScripts[rehabScripts.length - 1][1];
+const rhythmElements = new Map();
+for (const [id, value] of [['rhythmWork', '30'], ['rhythmRest', '15'], ['rhythmRounds', '3']]) {
+  rhythmElements.set(id, { value, events: {}, addEventListener(type, handler) { this.events[type] = handler; } });
+}
+for (const id of ['rhythmClock', 'rhythmPhase', 'rhythmRound', 'rhythmProgress', 'rhythmToggle', 'rhythmStatus', 'rhythmReset']) {
+  rhythmElements.set(id, { textContent: '', value: 0, max: 0, disabled: false, attributes: {}, events: {}, addEventListener(type, handler) { this.events[type] = handler; }, setAttribute(name, value) { this.attributes[name] = value; } });
+}
+let fakeNow = 100_000;
+let nextTimerId = 0;
+const rhythmIntervals = new Map();
+class RhythmDate extends Date { static now() { return fakeNow; } }
+vm.runInNewContext(rhythmScript, {
+  document: { getElementById: id => rhythmElements.get(id) },
+  window: {
+    setInterval(callback) { const id = ++nextTimerId; rhythmIntervals.set(id, callback); return id; },
+    clearInterval(id) { rhythmIntervals.delete(id); },
+  },
+  clearInterval: id => rhythmIntervals.delete(id),
+  Date: RhythmDate,
+});
+const rhythmWork = rhythmElements.get('rhythmWork');
+const rhythmRest = rhythmElements.get('rhythmRest');
+const rhythmRounds = rhythmElements.get('rhythmRounds');
+const rhythmToggle = rhythmElements.get('rhythmToggle');
+rhythmWork.value = '5'; rhythmRest.value = '0'; rhythmRounds.value = '2';
+rhythmWork.events.change();
+rhythmToggle.events.click();
+fakeNow += 5_000;
+rhythmIntervals.get(1)();
+assert.equal(rhythmElements.get('rhythmRound').textContent, '第 2 / 2 轮', 'zero-second rest should advance directly to the next round');
+fakeNow += 5_000;
+rhythmIntervals.get(1)();
+assert.equal(rhythmElements.get('rhythmPhase').textContent, '本轮完成', 'timer should finish after the configured rounds');
+assert.equal(rhythmElements.get('rhythmClock').textContent, '00:00', 'completed timer should display zero');
 assert.ok(rehabPage.includes('view=rehab') && rehabPage.includes('allow="camera"'), 'rehab page opens its dedicated view and grants only the camera feature to its frame');
 assert.ok(rehabPage.includes('industry-safety.html') && industryPage.includes('rehabilitation.html') && rehabPage.includes('split.html') && industryPage.includes('split.html'), 'the new pages link to each other and preserve an entry to the original split');
+assert.ok(/id="rhythmTimer"/.test(rehabPage) && /id="rhythmWork"[^>]*type="number"/.test(rehabPage) && /id="rhythmRest"[^>]*type="number"/.test(rehabPage) && /id="rhythmRounds"[^>]*type="number"/.test(rehabPage), 'rehab page includes user-configurable work, rest, and round settings');
+assert.ok(/id="rhythmToggle"/.test(rehabPage) && /id="rhythmReset"/.test(rehabPage) && /setInterval\(tick,200\)/.test(rhythmScript) && /clearInterval\(interval\)/.test(rhythmScript), 'rhythm timer supports start, pause, countdown, and reset');
+assert.ok(/Number\.isFinite\(parsed\)/.test(rhythmScript) && /remaining===0/.test(rhythmScript) && /role="status" aria-live="polite"/.test(rehabPage), 'timer handles zero-length rest intervals and exposes phase changes accessibly');
+assert.ok(/@media\(max-width:700px\)\{\.rhythm-card\{grid-template-columns:1fr/.test(rehabPage), 'rhythm timer collapses to a single column on mobile');
+assert.ok(!/getUserMedia|localStorage/.test(rhythmScript) && /不是运动建议或治疗方案/.test(rehabPage), 'rhythm timer needs no camera or saved data and disclaims clinical prescription');
 assert.ok(!/工业预警|安全帽|安全马甲|危险区|工人/.test(rehabPage), 'rehab page copy stays focused on rehabilitation');
 assert.ok(/get\('view'\)\s*===\s*'rehab'/.test(route) && /rehab-only/.test(route), 'dedicated rehab route hides the industrial dashboard');
 assert.ok(/REHAB_ONLY\)\{[^}]*\$\('#rehabSkeletonSlot'\)\.appendChild\(\$\('#skeleton'\)\)[^}]*\$\('#rehabCameraSlot'\)\.appendChild\(\$\('#yoloBox'\)\)/.test(inlineScripts[0][1]), 'the skeleton and existing user-activated camera demos are moved into the rehab view');
@@ -112,4 +153,4 @@ assert.ok(/no dedicated helmet|no dedicated helmet|安全马甲识别模型/.tes
 assert.ok(!modelNames.some(name => /helmet|vest|ppe/i.test(name)), 'no dedicated helmet, vest, or PPE model is present');
 assert.ok(originalSplit.includes('id="split"') && originalSplit.includes('center-twin.html'), 'original split page remains available unchanged as the source demo');
 
-console.log(`PASS: app scripts parse; ${referenceKeys.length} translations match across 3 languages; ${ids.length} unique IDs; separated page routes, skeleton/camera controls, local models, privacy boundaries, and accessibility checked.`);
+console.log(`PASS: app scripts parse; ${referenceKeys.length} translations match across 3 languages; ${ids.length} unique IDs; rehab rhythm timer, separated routes, camera controls, local models, privacy boundaries, and accessibility checked.`);
