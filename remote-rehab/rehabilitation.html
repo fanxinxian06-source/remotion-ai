@@ -46,6 +46,16 @@ iframe{display:block;width:100%;height:650px;min-height:650px;border:0;backgroun
 .rhythm-actions button:first-child{border-color:var(--teal);background:var(--teal);color:#fff}
 .rhythm-actions button:disabled{opacity:.55;cursor:not-allowed}
 .rhythm-status{min-height:20px;margin:10px 0 0;color:var(--muted);font-size:11px}
+.feature-map{margin:24px 0;padding:clamp(16px,3vw,26px);border:1px solid var(--line);border-radius:16px;background:#fff}
+.feature-map h2{margin:5px 0;font-size:clamp(21px,3vw,28px)}
+.feature-lead{max-width:760px;margin:8px 0 16px;color:var(--muted)}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.feature-card{padding:13px;border:1px solid var(--line);border-radius:11px;background:#fbfdff}
+.feature-card h3{margin:0 0 6px;font-size:14px}
+.feature-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
+.feature-state{display:inline-block;margin-bottom:8px;padding:3px 7px;border-radius:999px;background:#eef3f8;color:#526b80;font-size:10px;font-weight:800}
+.feature-state.demo{background:#e8f7f4;color:var(--teal)}
+.feature-state.caution{background:#fff5e3;color:#8a5c0a}
 @media(max-width:700px){.topbar{align-items:flex-start;flex-wrap:wrap}.nav{width:100%;margin-left:0}.nav a{flex:1;text-align:center}.intro{display:block}.course{display:inline-block;margin-top:12px}main{padding-top:17px}iframe{min-height:620px}}
 @media(max-width:700px){.rhythm-card{grid-template-columns:1fr;gap:12px}.rhythm-console{padding:14px}.rhythm-settings{gap:6px}.rhythm-settings label{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
@@ -91,6 +101,26 @@ iframe{display:block;width:100%;height:650px;min-height:650px;border:0;backgroun
    </div>
    <div class="rhythm-actions"><button type="button" id="rhythmToggle" aria-pressed="false">开始</button><button type="button" id="rhythmReset">重置</button></div>
    <p class="rhythm-status" id="rhythmStatus" role="status" aria-live="polite">按自己的康复计划设置节奏后开始。</p>
+  </div>
+ </section>
+ <section class="feature-map" aria-labelledby="feature-map-title">
+  <div class="eyebrow">CAMERA-BASED REHABILITATION · CAPABILITY MAP</div>
+  <h2 id="feature-map-title">康复功能实验室</h2>
+  <p class="feature-lead">把可演示能力和待验证方向分开说明。现有浏览器姿态模型只支持关键点与角度的技术演示；下列标签不代表临床验证、疗效或已接入设备。</p>
+  <div class="feature-grid">
+   <article class="feature-card"><span class="feature-state demo">角度演示</span><h3>关节活动度（ROM）</h3><p>显示二维关键点推算的角度示意；完整活动范围需要校准与重复测量，不能据此作诊断。</p></article>
+   <article class="feature-card"><span class="feature-state demo">简化演示</span><h3>自动运动计数</h3><p>摄像头演示可切换深蹲/抬手片段计数；阈值未经验证，不作康复训练建议。</p></article>
+   <article class="feature-card"><span class="feature-state">待验证</span><h3>实时姿势提示</h3><p>可探索动作阶段提示；阈值与用语需由康复专业人员制定并验证。</p></article>
+   <article class="feature-card"><span class="feature-state demo">角度示意</span><h3>左右对称性</h3><p>演示左右膝关键点角度差；视角与遮挡会造成误差，不判定异常或功能受限。</p></article>
+   <article class="feature-card"><span class="feature-state caution">概念方向</span><h3>平衡观察</h3><p>可探索身体重心变化的可视化；目前没有平衡评分，也不作跌倒风险判断。</p></article>
+   <article class="feature-card"><span class="feature-state demo">实验演示</span><h3>步态节律观察</h3><p>双踝关键点交替事件计数与粗略节律估算；不是临床步数、步速或步态评估。</p></article>
+   <article class="feature-card"><span class="feature-state">待验证</span><h3>代偿动作提示</h3><p>躯干倾斜、耸肩等需要多视角与专业定义；当前角度示意不识别代偿。</p></article>
+   <article class="feature-card"><span class="feature-state">规划中</span><h3>反应速度</h3><p>视觉刺激到动作响应的计时需要明确协议；当前没有摄像头反应测试。</p></article>
+   <article class="feature-card"><span class="feature-state caution">未启用</span><h3>运动疲劳估算</h3><p>速度或姿势变化不能单独证明疲劳；需纵向数据、适用人群和临床验证。</p></article>
+   <article class="feature-card"><span class="feature-state caution">未启用</span><h3>跌倒风险筛查</h3><p>高影响决策功能；未接入经验证的评估方案，不提供风险分数或结论。</p></article>
+   <article class="feature-card"><span class="feature-state caution">未启用</span><h3>手功能评估</h3><p>当前姿态模型不追踪手指；需要手部关键点模型和经过验证的任务协议。</p></article>
+   <article class="feature-card"><span class="feature-state demo">计时演示</span><h3>康复训练交互</h3><p>节奏器仅按用户自设时长计时，不提供动作处方，也不会控制真实设备。</p></article>
+   <article class="feature-card"><span class="feature-state caution">未记录</span><h3>康复进度</h3><p>目前不保存个人训练数据；长期趋势需要明确同意、隐私与数据保留方案。</p></article>
   </div>
  </section>
  <section class="frame-wrap" aria-label="远程康复交互演示">

@@ -129,6 +129,34 @@ assert.equal(rhythmElements.get('rhythmPhase').textContent, '本轮完成', 'tim
 assert.equal(rhythmElements.get('rhythmClock').textContent, '00:00', 'completed timer should display zero');
 assert.ok(rehabPage.includes('view=rehab') && rehabPage.includes('allow="camera"'), 'rehab page opens its dedicated view and grants only the camera feature to its frame');
 assert.ok(rehabPage.includes('industry-safety.html') && industryPage.includes('rehabilitation.html') && rehabPage.includes('split.html') && industryPage.includes('split.html'), 'the new pages link to each other and preserve an entry to the original split');
+for (const capability of ['关节活动度（ROM）', '自动运动计数', '实时姿势提示', '左右对称性', '平衡观察', '步态节律观察', '代偿动作提示', '反应速度', '运动疲劳估算', '跌倒风险筛查', '手功能评估', '康复训练交互', '康复进度']) {
+  assert.ok(rehabPage.includes(capability), `rehab capability map includes ${capability}`);
+}
+const gaitSideSource = inlineModules[0][1].match(/function gaitSide\(leftY,rightY\)\{[^}]+\}/);
+assert.ok(gaitSideSource, 'gait demo defines a bounded ankle-event detector');
+const gaitSide = vm.runInNewContext(`(${gaitSideSource[0]})`);
+assert.equal(gaitSide(0.2, 0.3), 'left', 'higher left ankle landmark should be classified as left');
+assert.equal(gaitSide(0.3, 0.2), 'right', 'higher right ankle landmark should be classified as right');
+assert.equal(gaitSide(0.24, 0.21), null, 'small ankle differences should not count as gait events');
+const gaitTransitionSource = inlineModules[0][1].match(/function gaitTransition\(state,side,now\)[^\n]+/);
+assert.ok(gaitTransitionSource, 'gait demo defines an alternating-event debounce');
+const gaitTransition = vm.runInNewContext(`(${gaitTransitionSource[0]})`);
+const gaitState = { lastSide: null, lastEventAt: 0 };
+assert.equal(gaitTransition(gaitState, 'left', 1_000), false, 'initial ankle side establishes a baseline');
+assert.equal(gaitTransition(gaitState, 'right', 1_200), true, 'an alternating ankle event is counted');
+assert.equal(gaitTransition(gaitState, 'left', 1_300), false, 'rapid repeated changes are debounced');
+assert.equal(gaitTransition(gaitState, 'right', 1_800), true, 'alternating events resume after the debounce window');
+const repTransitionSource = inlineModules[0][1].match(/function repTransition\(state,value,high,low,now\)[^\n]+/);
+assert.ok(repTransitionSource, 'movement counter defines a hysteresis-based repetition transition');
+const repTransition = vm.runInNewContext(`(${repTransitionSource[0]})`);
+const repState = { count: 0, active: false, lastAt: 0 };
+assert.equal(repTransition(repState, 10, 40, 18, 1_000), false, 'repetition counter ignores the resting pose');
+assert.equal(repTransition(repState, 50, 40, 18, 1_100), false, 'repetition counter arms after crossing the demo threshold');
+assert.equal(repTransition(repState, 10, 40, 18, 1_200), true, 'repetition counter counts a completed movement cycle');
+assert.equal(repTransition(repState, 50, 40, 18, 1_300), false, 'repetition counter rearms for the next cycle');
+assert.equal(repTransition(repState, 10, 40, 18, 1_400), false, 'rapid repeated movement cycles are debounced');
+assert.ok(/id="gaitDemo" hidden/.test(html) && /gaitDemo'\)\.hidden=false/.test(inlineModules[0][1]) && /gaitStatusKey='gaitNeedFeet'/.test(inlineModules[0][1]), 'gait demo is limited to rehab mode and reports low-visibility keypoints');
+assert.ok(/id="gaitMovement"/.test(html) && /id="gaitRepCount"/.test(html) && /observeRepetition\(a,n\)/.test(inlineModules[0][1]) && /bilateralKneeDifference/.test(inlineModules[0][1]), 'camera demo adds optional movement counts and bilateral knee-angle comparison');
 assert.ok(/id="rhythmTimer"/.test(rehabPage) && /id="rhythmWork"[^>]*type="number"/.test(rehabPage) && /id="rhythmRest"[^>]*type="number"/.test(rehabPage) && /id="rhythmRounds"[^>]*type="number"/.test(rehabPage), 'rehab page includes user-configurable work, rest, and round settings');
 assert.ok(/id="rhythmToggle"/.test(rehabPage) && /id="rhythmReset"/.test(rehabPage) && /setInterval\(tick,200\)/.test(rhythmScript) && /clearInterval\(interval\)/.test(rhythmScript), 'rhythm timer supports start, pause, countdown, and reset');
 assert.ok(/Number\.isFinite\(parsed\)/.test(rhythmScript) && /remaining===0/.test(rhythmScript) && /role="status" aria-live="polite"/.test(rehabPage), 'timer handles zero-length rest intervals and exposes phase changes accessibly');
@@ -145,7 +173,7 @@ assert.ok(/<video id="skVideo" autoplay playsinline muted hidden>/.test(html) &&
 assert.ok(inlineModules[0][1].includes("window.dispatchEvent(new CustomEvent('app:camera-starting',{detail:{owner:'skeleton'}}))") && inlineModules[0][1].includes("window.addEventListener('app:camera-starting'") && vision.includes("window.dispatchEvent(new CustomEvent('app:camera-starting', { detail: { owner: 'vision' } }))") && vision.includes("window.addEventListener('app:camera-starting'"), 'skeleton and vision camera demos coordinate exclusive camera ownership');
 assert.ok(dictionaries.zh.visionCameraBusy && dictionaries.en.visionCameraBusy && dictionaries.ko.visionCameraBusy, 'camera busy errors are translated into actionable guidance in all supported languages');
 assert.ok(/stage==='model'&&stream\)\{starting=false;live=true;run=false;vid\.hidden=false;[\s\S]*?errD=t\('modelUnavailable'\)[\s\S]*?return\}/.test(inlineModules[0][1]), 'pose-model failures retain the local camera preview and stop control');
-assert.ok(/catch\(e\)\{run=false;cx\.clearRect\(0,0,cv\.width,cv\.height\);errD=t\('modelUnavailable'\);stKey='err';stat\(\);return\}/.test(inlineModules[0][1]), 'pose inference errors reveal the camera instead of leaving the simulated skeleton over it');
+assert.ok(/catch\(e\)\{run=false;cx\.clearRect\(0,0,cv\.width,cv\.height\);errD=t\('modelUnavailable'\);stKey='err';gaitStatusKey='gaitModelUnavailable';renderGait\(\);stat\(\);return\}/.test(inlineModules[0][1]), 'pose inference errors reveal the camera and disable gait estimates instead of leaving the simulated skeleton over it');
 assert.ok(/html\.rehab-only header\{position:relative\}/.test(html) && /#skeleton \.sk-stage video\{z-index:0\}#skeleton \.sk-stage canvas\{z-index:1;background:transparent;pointer-events:none\}/.test(html), 'rehab header and pose overlay do not obscure the camera preview');
 assert.ok(inlineModules[0][1].includes('./models/pose_landmarker_lite.task'), 'skeleton model fallback uses the checked-in pose model');
 assert.ok(/if\(EDGE&&!REHAB_ONLY\)/.test(inlineScripts[0][1]), 'the rehab-only route does not emit worksite telemetry');
@@ -153,4 +181,4 @@ assert.ok(/no dedicated helmet|no dedicated helmet|安全马甲识别模型/.tes
 assert.ok(!modelNames.some(name => /helmet|vest|ppe/i.test(name)), 'no dedicated helmet, vest, or PPE model is present');
 assert.ok(originalSplit.includes('id="split"') && originalSplit.includes('center-twin.html'), 'original split page remains available unchanged as the source demo');
 
-console.log(`PASS: app scripts parse; ${referenceKeys.length} translations match across 3 languages; ${ids.length} unique IDs; rehab rhythm timer, separated routes, camera controls, local models, privacy boundaries, and accessibility checked.`);
+console.log(`PASS: app scripts parse; ${referenceKeys.length} translations match across 3 languages; ${ids.length} unique IDs; gait rhythm demo, rehab timer, feature map, separated routes, camera controls, privacy boundaries, and accessibility checked.`);

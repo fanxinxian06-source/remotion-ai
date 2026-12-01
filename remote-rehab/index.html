@@ -119,6 +119,15 @@ html.rehab-only #skeleton .sk-row label,html.rehab-only #skeleton [data-sk="exp"
 #skeleton .sk-bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden}#skeleton .sk-bar i{display:block;height:100%;width:0;border-radius:6px;transition:width .2s}
 #skeleton .sk-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}#skeleton .sk-card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2);font-size:12px}#skeleton .sk-card b{display:block;margin-bottom:4px}
 #skeleton details{margin:8px 0;border:1px solid var(--line);border-radius:12px;padding:6px 12px}#skeleton summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}#skeleton ol{padding-left:20px;font-size:12px;line-height:1.7}#skeleton .sk-note{font-size:11px;color:var(--muted);margin:8px 0 0}
+#gaitDemo[hidden]{display:none!important}#gaitDemo{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+#gaitDemo .gait-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}#gaitDemo h3{margin:0;font-size:16px}#gaitDemo p{margin:5px 0;color:var(--muted);font-size:11px;line-height:1.5}
+#gaitDemo .gait-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+#gaitDemo .gait-metric{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+#gaitDemo .gait-metric small{display:block;color:var(--muted);font-size:11px}#gaitDemo .gait-metric b{font-size:26px;font-variant-numeric:tabular-nums}
+#gaitDemo .gait-tools{margin-top:12px}#gaitDemo .gait-tools label{display:grid;gap:4px;color:var(--muted);font-size:11px}#gaitDemo .gait-tools select{min-height:40px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit}
+#gaitDemo button{min-height:40px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+#gaitDemo button:focus-visible{outline:3px solid #28a99c;outline-offset:2px}
+@media(max-width:520px){#gaitDemo .gait-head{display:block}#gaitDemo .gait-head button{margin-top:8px}}
 </style><section class="panel" id="skeleton" style="margin:14px 16px"><div class="ph"><span data-sk="title"></span><small data-sk="sub"></small></div><div class="pb">
 <div class="sk-grid"><div><div class="sk-stage"><video id="skVideo" autoplay playsinline muted hidden></video><canvas id="skCv" width="640" height="480"></canvas></div>
 <div class="sk-row"><button type="button" class="ind-btn pri" id="skCam" aria-pressed="false"></button><label style="font-size:12px"><span data-sk="load"></span> <select id="skLoad" class="ind-btn"><option value="0">&lt;5 kg</option><option value="1">5–10 kg</option><option value="2">&gt;10 kg</option></select></label></div>
@@ -127,7 +136,12 @@ html.rehab-only #skeleton .sk-row label,html.rehab-only #skeleton [data-sk="exp"
 <div class="sk-note" data-sk="exp" style="margin-top:12px"></div><div class="sk-bar" id="skExpTrack" style="margin-top:5px"><i id="skExpBar" style="background:#4c83e6"></i></div><div class="sk-note" id="skExpT">00:00</div></div></div>
 <div class="sk-cards" id="skCards"></div>
 <details><summary data-sk="noticeT"></summary><ol id="skNotice"></ol><p class="sk-note" data-sk="noticeNote"></p></details>
-<p class="sk-note" data-sk="disc"></p></div></section>
+<p class="sk-note" data-sk="disc"></p>
+<section id="gaitDemo" hidden aria-labelledby="gaitTitle"><div class="gait-head"><div><h3 id="gaitTitle" data-sk="gaitTitle"></h3><p data-sk="gaitDesc"></p></div><button type="button" id="gaitReset" data-sk="gaitReset"></button></div>
+<div class="gait-tools"><label><span data-sk="gaitMovementType"></span><select id="gaitMovement"><option value="squat" data-sk="gaitSquat"></option><option value="armraise" data-sk="gaitArmRaise"></option></select></label></div>
+<div class="gait-metrics"><div class="gait-metric"><small data-sk="gaitEventsLabel"></small><b id="gaitEvents">0</b></div><div class="gait-metric"><small data-sk="gaitCadenceLabel"></small><b id="gaitCadence">—</b></div><div class="gait-metric"><small data-sk="gaitRepLabel"></small><b id="gaitRepCount">0</b></div><div class="gait-metric"><small data-sk="gaitKneeDiffLabel"></small><b id="gaitKneeDifference">—</b></div></div>
+<p id="gaitStatus" role="status" aria-live="polite"></p><p data-sk="gaitSafety"></p></section>
+</div></section>
 <details class="panel" id="cfgBox" style="margin:14px 16px;padding:12px 16px"><summary data-i="cfgTitle" style="cursor:pointer;font-weight:700;min-height:44px"></summary><div id="cfgGrid" class="cf-grid"></div><button type="button" class="ind-btn" id="cfgReset" data-i="cfgReset" style="margin:0"></button></details>
 <details id="yoloBox" style="margin:14px 16px"><summary data-i="yoloSum"></summary><div class="vision-console" id="visionConsole" aria-live="polite"><div class="vision-header"><div><b data-i="visionTitle">工厂视觉监测</b><small data-i="visionHint">一键启动摄像头 · 浏览器本地实时推理</small></div><span class="vision-state" id="visionStatus" data-i="visionOff">已停止</span></div><div class="vision-stage" id="visionStage"><video id="visionVideo" autoplay muted playsinline></video><canvas id="visionCanvas" aria-hidden="true"></canvas><div class="vision-placeholder" id="visionPlaceholder"><b data-i="visionNoCamera">按“启动 YOLO”连接现场摄像头</b><small data-i="visionSecure">需通过 HTTPS 或 localhost 打开</small></div></div><div class="vision-metrics"><div><small data-i="visionPeople">当前人员</small><b id="visionPeopleCount">—</b></div><div><small data-i="visionFace">人脸靠近</small><b id="visionFaceState" data-i="visionFaceNone">未检测</b></div><div><small data-i="visionEngineLabel">推理设备</small><b id="visionEngine">—</b></div><div><small>脉搏估计（实验性）</small><b id="visionPulseValue">—</b><small id="visionPulseQuality" style="display:block"></small></div></div><div class="vision-footer"><span data-i="visionPrivacy">视频帧仅在本机处理，不上传、不保存；人脸不识别身份。靠近提示按画面比例估算。</span><select id="visionFacing" aria-label="camera" style="padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)"><option value="user">前置/内置</option><option value="environment">后置/外置</option></select><button id="visionStop" type="button" disabled data-i="visionStop">停止检测</button></div><div class="vision-error" id="visionError" role="status" aria-live="polite" hidden></div></div></details>
 </div>
@@ -382,6 +396,22 @@ score:['REBA 总分 (1–15)','REBA grand score (1–15)','REBA 총점 (1–15)'
 exp:['中风险及以上姿势累计时间（参考线 2 小时）','Time in medium-or-higher posture (2 h reference)','보통 이상 자세 누적시간 (기준 2시간)'],
 sim:['模拟模式：拖动滑块改变姿势，实时查看 REBA 评分与骨骼颜色。','Simulation: drag the sliders to change posture and watch REBA and joint colours update.','시뮬레이션: 슬라이더로 자세를 바꾸면 REBA와 관절 색이 갱신됩니다.'],
 live:['实时模式：请侧身面对摄像头，全身入镜。视频仅在本机处理，不上传。','Live: stand side-on to the camera with the full body in view. Video stays on this device.','실시간: 카메라에 옆모습으로 전신이 보이게 서 주세요. 영상은 이 기기에서만 처리됩니다.'],
+gaitTitle:['步态节律观察 · 实验演示','Gait rhythm observation · experimental demo','보행 리듬 관찰 · 실험 데모'],
+gaitDesc:['复用本地姿态关键点，观察双踝高低交替事件；需先启动上方骨骼摄像头。','Reuses local pose keypoints to observe alternating ankle-height events; start the skeleton camera above first.','로컬 자세 주요 지점을 재사용해 양쪽 발목 높이 교대 이벤트를 관찰합니다. 먼저 위의 골격 카메라를 시작하세요.'],
+gaitEventsLabel:['踝点交替事件（演示计数）','Alternating ankle events (demo count)','발목 교대 이벤트 (데모 횟수)'],
+gaitCadenceLabel:['近期节律估计（事件/分）','Recent rhythm estimate (events/min)','최근 리듬 추정 (회/분)'],
+gaitMovementType:['动作计数演示（简化阈值）','Movement-count demo (simplified thresholds)','동작 횟수 데모 (단순 임계값)'],
+gaitSquat:['深蹲动作片段','Squat movement phase','스쿼트 동작 구간'],
+gaitArmRaise:['抬手动作片段','Arm-raise movement phase','팔 들기 동작 구간'],
+gaitRepLabel:['动作次数（演示）','Movement count (demo)','동작 횟수 (데모)'],
+gaitKneeDiffLabel:['左右膝角差（示意）','Left-right knee-angle difference (demo)','좌우 무릎 각도 차이 (데모)'],
+gaitReset:['重置演示数据','Reset demo data','데모 데이터 초기화'],
+gaitWaiting:['等待用户启动姿态摄像头。','Waiting for the user to start the pose camera.','사용자가 자세 카메라를 시작하기를 기다립니다.'],
+gaitTracking:['仅根据双踝垂直位置变化计数；不是临床步数或步频。','Counts only vertical changes in ankle landmarks; not clinical steps or cadence.','발목 랜드마크의 수직 위치 변화만 셉니다. 임상적 걸음 수나 보행 속도가 아닙니다.'],
+gaitNoPerson:['未检测到清晰人体关键点；暂不更新。','Clear body keypoints not detected; no update.','뚜렷한 인체 주요 지점이 감지되지 않아 업데이트하지 않습니다.'],
+gaitNeedFeet:['双踝关键点不清晰；请检查全身入镜与遮挡。','Ankle keypoints are unclear; check full-body framing and occlusion.','발목 주요 지점이 불분명합니다. 전신 구도와 가림을 확인하세요.'],
+gaitModelUnavailable:['姿态模型不可用；步态观察暂不能计算。','Pose model unavailable; gait observation is not available.','자세 모델을 사용할 수 없어 보행 관찰이 불가능합니다.'],
+gaitSafety:['步态事件、动作计数与角度差均为简化技术演示，受视角、遮挡和关键点误差影响，不是临床评估或训练建议。仅在康复专业人员已安排且环境安全时使用。','Gait events, movement counts, and angle differences use simplified demo logic and are affected by camera angle, occlusion, and keypoint error. They are not clinical assessments or exercise advice. Use only in a safe setting when directed by a rehabilitation professional.','보행 이벤트·동작 횟수·각도 차이는 단순화된 기술 데모이며 카메라 각도·가림·주요 지점 오차의 영향을 받습니다. 임상 평가나 운동 권고가 아닙니다. 재활 전문가가 안내하고 안전한 환경에서만 사용하세요.'],
 loading:['正在加载骨骼模型…','Loading pose model…','자세 모델 로딩 중…'],
 err:['摄像头或姿态演示启动失败，请查看下方原因。','Camera or pose demo could not start; see the status below.','카메라 또는 자세 데모를 시작할 수 없습니다. 아래 상태를 확인하세요.'],
 modelUnavailable:['姿态模型加载失败；摄像头本地预览仍可使用，模拟模式也可继续。','Pose model failed to load; the local camera preview remains available, and simulation can still be used.','자세 모델을 불러오지 못했습니다. 로컬 카메라 미리보기와 시뮬레이션은 계속 사용할 수 있습니다.'],
@@ -399,7 +429,9 @@ lv:[['可忽略 · 无需处理','Negligible · no action','무시 가능 · 조
 noticeT:['韩国「肌肉骨骼负担作业」11 项标准（告示 제2020-12호）','Korea’s 11 musculoskeletal-burden task criteria (Notice 2020-12)','근골격계부담작업 11개 유형 (고시 제2020-12호)'],
 noticeNote:['多数项目以“每天累计 2 小时以上”为基准，并需每 3 年做一次有害因素调查。以上为摘要，请以国家法令信息中心的告示原文为准。','Most items use a “2+ hours per day” basis, with a hazard survey every 3 years. This is a summary; verify wording against the original notice at the National Law Information Center.','대부분 하루 2시간 이상 기준이며 3년마다 유해요인조사를 합니다. 요약이므로 국가법령정보센터의 고시 원문을 확인하세요.'],
 disc:['本模块是姿势筛查，不是医学诊断。2D 摄像头角度存在误差，躯干扭转/侧弯与手腕仅为近似估计；最终评估由专业人员完成。','Screening aid, not a medical diagnosis. 2D camera angles are approximate; trunk twist/side-bend and wrist are only estimated. Final assessment rests with a qualified professional.','자세 선별 도구이며 의학적 진단이 아닙니다. 2D 카메라 각도는 근사치이고 몸통 비틂·옆굽힘·손목은 추정입니다. 최종 판단은 전문가가 합니다.']};
-if(new URLSearchParams(location.search).get('view')==='rehab'){
+const REHAB_MODE=new URLSearchParams(location.search).get('view')==='rehab';
+if(REHAB_MODE){
+$('#gaitDemo').hidden=false;
 Object.assign(T,{
  nav:['动作演示','Movement demo','동작 데모'],
  title:['骨骼关键点与动作演示','Skeleton keypoints & movement demo','골격 주요 지점 및 동작 데모'],
@@ -445,6 +477,9 @@ const LC=['#3fbf8f','#7ccf7a','#e0a62c','#e5545f','#b1263a'];
 const col=(s,m)=>{const q=(s-1)/(m-1);return q<.34?'#3fbf8f':q<.67?'#e0a62c':'#e5545f'};
 function score(a,load){const tr=a.trunk<5?1:a.trunk<20?2:a.trunk<=60?3:4,nk=a.neck<=20?1:2,lg=1+(a.knee>60?2:a.knee>=30?1:0),A=TA[nk-1][tr-1][lg-1]+load,ua=a.ua<=20?1:a.ua<=45?2:a.ua<=90?3:4,la=(a.el>=60&&a.el<=100)?1:2,wr=a.wr>15?2:1,B=TB[la-1][ua-1][wr-1]+0,c=TC[Math.min(11,A-1)][Math.min(11,B-1)];return{nk,tr,lg,ua,la,wr,A,B,c}}
 let errD='',live=false,starting=false,attempt=0,run=false,stream=null,pl=null,last=0,expo=0,R=score(ang,0),stKey='sim',person=true;
+const gait={count:0,lastSide:null,lastEventAt:0,times:[],kneeDifference:null};
+const repetition={count:0,active:false,lastAt:0};
+let gaitStatusKey='gaitWaiting',gaitLastPaint=0;
 const cv=$('#skCv'),cx=cv.getContext('2d'),vid=$('#skVideo');
 const lvIdx=c=>c<=1?0:c<=3?1:c<=7?2:c<=10?3:4;
 function pt(p,a,l){const r=a*Math.PI/180;return{x:p.x+l*Math.sin(r),y:p.y-l*Math.cos(r)}}
@@ -463,6 +498,19 @@ const vis=a=>a.reduce((s,i)=>s+(lm[i].visibility??0),0)/a.length,Ls=[11,13,15,23
 if(vis(S)<.4)return null;const[s,e,w,h,k,a,ear,ix]=S.map(P);
 const ext={x:s.x+(s.x-h.x),y:s.y+(s.y-h.y)};
 return{trunk:Math.abs(Math.atan2(s.x-h.x,h.y-s.y))*180/Math.PI,neck:ang3(P(S[6]),s,ext),knee:180-ang3(h,k,a),ua:ang3(e,s,h),el:180-ang3(s,e,w),wr:180-ang3(e,w,ix)}}
+function renderGait(){if(!REHAB_MODE)return;$('#gaitEvents').textContent=String(gait.count);const first=gait.times[0],lastTime=gait.times[gait.times.length-1];$('#gaitCadence').textContent=gait.times.length>1&&lastTime>first?String(Math.round((gait.times.length-1)*60000/(lastTime-first))):'—';$('#gaitRepCount').textContent=String(repetition.count);$('#gaitKneeDifference').textContent=gait.kneeDifference===null?'—':gait.kneeDifference+'°';$('#gaitStatus').textContent=t(gaitStatusKey)}
+function resetGait(){gait.count=0;gait.lastSide=null;gait.lastEventAt=0;gait.times=[];gait.kneeDifference=null;repetition.count=0;repetition.active=false;repetition.lastAt=0;gaitStatusKey=live&&run?'gaitTracking':'gaitWaiting';gaitLastPaint=0;renderGait()}
+function gaitSide(leftY,rightY){const delta=leftY-rightY;return Math.abs(delta)>=.055?(delta<0?'left':'right'):null}
+function gaitTransition(state,side,now){if(!side)return false;if(state.lastSide===null){state.lastSide=side;return false}if(side===state.lastSide)return false;state.lastSide=side;if(state.lastEventAt!==0&&now-state.lastEventAt<500)return false;state.lastEventAt=now;return true}
+function repTransition(state,value,high,low,now){if(!Number.isFinite(value))return false;if(value>=high){state.active=true;return false}if(state.active&&value<=low){state.active=false;if(state.lastAt!==0&&now-state.lastAt<700)return false;state.lastAt=now;state.count++;return true}return false}
+function jointAngle(lm,a,b,c){const W=vid.videoWidth||640,H=vid.videoHeight||480,P=i=>({x:lm[i].x*W,y:lm[i].y*H}),A=P(a),B=P(b),C=P(c),u={x:A.x-B.x,y:A.y-B.y},v={x:C.x-B.x,y:C.y-B.y},d=Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y)||1;return Math.acos(Math.max(-1,Math.min(1,(u.x*v.x+u.y*v.y)/d)))*180/Math.PI}
+function bilateralKneeDifference(lm){const ids=[23,25,27,24,26,28];if(ids.some(i=>!lm[i]||(lm[i].visibility??0)<.4))return null;const left=180-jointAngle(lm,23,25,27),right=180-jointAngle(lm,24,26,28);return Math.round(Math.abs(left-right))}
+function observeRepetition(angles,now){if(!REHAB_MODE||!angles)return;const squat=$('#gaitMovement').value==='squat',counted=repTransition(repetition,squat?angles.knee:angles.ua,squat?40:65,squat?18:25,now);if(counted)renderGait()}
+function observeGait(lm,now){if(!REHAB_MODE)return;if(!lm){gaitStatusKey='gaitNoPerson';gait.lastSide=null;if(now-gaitLastPaint>250){gaitLastPaint=now;renderGait()}return}
+const left=lm[27],right=lm[28];if(!left||!right||(left.visibility??0)<.4||(right.visibility??0)<.4){gaitStatusKey='gaitNeedFeet';gait.lastSide=null;if(now-gaitLastPaint>250){gaitLastPaint=now;renderGait()}return}
+gait.kneeDifference=bilateralKneeDifference(lm);const side=gaitSide(left.y,right.y);gaitStatusKey='gaitTracking';
+if(gaitTransition(gait,side,now)){gait.count++;gait.times.push(now);if(gait.times.length>8)gait.times.shift()}
+if(now-gaitLastPaint>=250){gaitLastPaint=now;renderGait()}}
 function stat(){const k=live?(stKey==='sim'?'live':stKey):stKey;$('#skSt').textContent=t(k)+(k==='err'&&errD?' ['+errD+']':'')}
 function render(){const load=+$('#skLoad').value;R=score(ang,load);const i=lvIdx(R.c);$('#skScore').textContent=R.c;$('#skScore').style.color=LC[i];$('#skLvl').textContent=t('lv')[0]===undefined?'':T.lv[i][li()];
 $('#skParts').innerHTML=PARTS.map(([n,k,m])=>`<div class="sk-part"><span>${t(n)}</span><div class="sk-bar"><i style="width:${Math.round(R[k]/m*100)}%;background:${col(R[k],m)}"></i></div><b>${R[k]}</b></div>`).join('');
@@ -470,23 +518,24 @@ if(!live)drawSim();stat()}
 function build(){const sl=$('#skSl');sl.innerHTML=SL.map(([k,a,b,v])=>`<label class="sk-sl"><span data-lab="${k}"></span><input type="range" min="${a}" max="${b}" value="${ang[k]}" data-k="${k}"><b id="skv_${k}">${ang[k]}°</b></label>`).join('');
 sl.querySelectorAll('input').forEach(i=>i.oninput=()=>{ang[i.dataset.k]=+i.value;$('#skv_'+i.dataset.k).textContent=i.value+'°';render()})}
 function i18n(){document.querySelectorAll('[data-sk]').forEach(n=>n.textContent=t(n.dataset.sk));document.querySelectorAll('#skeleton [data-lab]').forEach(n=>n.textContent=t(n.dataset.lab));
-$('#skCam').textContent=t(live||starting?'camStop':'cam');$('#skCam').setAttribute('aria-pressed',String(live||starting));$('#skCards').innerHTML=CARDS.map(c=>`<div class="sk-card"><b>🦴 ${c[0][li()]}</b>${c[1][li()]}</div>`).join('');$('#skNotice').innerHTML=NOTICE.map(n=>`<li>${n[li()]}</li>`).join('');render()}
+$('#skCam').textContent=t(live||starting?'camStop':'cam');$('#skCam').setAttribute('aria-pressed',String(live||starting));$('#skCards').innerHTML=CARDS.map(c=>`<div class="sk-card"><b>🦴 ${c[0][li()]}</b>${c[1][li()]}</div>`).join('');$('#skNotice').innerHTML=NOTICE.map(n=>`<li>${n[li()]}</li>`).join('');render();renderGait()}
 const CAMERA_ERRORS={NotAllowedError:'cameraDenied',PermissionDeniedError:'cameraDenied',NotFoundError:'cameraMissing',DevicesNotFoundError:'cameraMissing',NotReadableError:'cameraBusy',TrackStartError:'cameraBusy',OverconstrainedError:'cameraConstraint',ConstraintNotSatisfiedError:'cameraConstraint',SecurityError:'cameraSecure'};
-async function startLive(){if(!isSecureContext){errD=t('cameraSecure');stKey='err';stat();return}
+async function startLive(){resetGait();if(!isSecureContext){errD=t('cameraSecure');stKey='err';stat();return}
 if(!navigator.mediaDevices||typeof navigator.mediaDevices.getUserMedia!=='function'){errD=t('cameraUnsupported');stKey='err';stat();return}
 window.dispatchEvent(new CustomEvent('app:camera-starting',{detail:{owner:'skeleton'}}));
 const currentAttempt=++attempt;let stage='camera';starting=true;stKey='loading';i18n();stat();try{const requestedStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'user'},width:{ideal:960},height:{ideal:540}},audio:false});if(currentAttempt!==attempt){requestedStream.getTracks().forEach(x=>x.stop());return}stream=requestedStream;live=true;vid.srcObject=stream;vid.hidden=false;cx.clearRect(0,0,cv.width,cv.height);i18n();await vid.play();if(currentAttempt!==attempt)return;stage='model';
 if(!pl){const m=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm').catch(()=>import('https://unpkg.com/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs')),f=await m.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm').catch(()=>m.FilesetResolver.forVisionTasks('https://unpkg.com/@mediapipe/tasks-vision@0.10.14/wasm'));
 const mk=(d,p)=>m.PoseLandmarker.createFromOptions(f,{baseOptions:{modelAssetPath:p,delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
 for(const p of ['https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task','./models/pose_landmarker_lite.task']){for(const d of ['GPU','CPU']){try{pl=await mk(d,p);break}catch(e){errD=String(e&&e.message||e).slice(0,80)}}if(pl)break}if(!pl)throw new Error('model files not reachable')}
-if(currentAttempt!==attempt)return;starting=false;run=true;expo=0;stKey='sim';vid.hidden=false;$('#skSl').style.display='none';$('.sk-stage').style.aspectRatio=(vid.videoWidth||4)+'/'+(vid.videoHeight||3);i18n();loop()}
-catch(e){if(currentAttempt!==attempt)return;if(stage==='model'&&stream){starting=false;live=true;run=false;vid.hidden=false;$('#skSl').style.display='';$('.sk-stage').style.aspectRatio=(vid.videoWidth||4)+'/'+(vid.videoHeight||3);cx.clearRect(0,0,cv.width,cv.height);errD=t('modelUnavailable');stKey='err';i18n();stat();return}const detail=t(CAMERA_ERRORS[e&&e.name]||'cameraError');stopLive();errD=detail;stKey='err';stat()}}
-function stopLive(){attempt++;starting=false;run=false;live=false;if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;vid.srcObject=null;vid.hidden=true;$('#skSl').style.display='';$('.sk-stage').style.aspectRatio='4/3';stKey='sim';expo=0;i18n()}
+if(currentAttempt!==attempt)return;starting=false;run=true;expo=0;stKey='sim';gaitStatusKey='gaitTracking';vid.hidden=false;$('#skSl').style.display='none';$('.sk-stage').style.aspectRatio=(vid.videoWidth||4)+'/'+(vid.videoHeight||3);i18n();loop()}
+catch(e){if(currentAttempt!==attempt)return;if(stage==='model'&&stream){starting=false;live=true;run=false;vid.hidden=false;$('#skSl').style.display='';$('.sk-stage').style.aspectRatio=(vid.videoWidth||4)+'/'+(vid.videoHeight||3);cx.clearRect(0,0,cv.width,cv.height);errD=t('modelUnavailable');stKey='err';gaitStatusKey='gaitModelUnavailable';i18n();stat();return}const detail=t(CAMERA_ERRORS[e&&e.name]||'cameraError');stopLive();errD=detail;stKey='err';stat()}}
+function stopLive(){attempt++;starting=false;run=false;live=false;if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;vid.srcObject=null;vid.hidden=true;$('#skSl').style.display='';$('.sk-stage').style.aspectRatio='4/3';stKey='sim';expo=0;resetGait();i18n()}
 window.addEventListener('app:camera-starting',event=>{if(event.detail?.owner!=='skeleton'&&(live||starting))stopLive()});
 function loop(){if(!run)return;requestAnimationFrame(loop);const n=performance.now();if(n-last<100||vid.readyState<2)return;last=n;
-let res;try{res=pl.detectForVideo(vid,n)}catch(e){run=false;cx.clearRect(0,0,cv.width,cv.height);errD=t('modelUnavailable');stKey='err';stat();return}const lm=res&&res.landmarks&&res.landmarks[0];
+let res;try{res=pl.detectForVideo(vid,n)}catch(e){run=false;cx.clearRect(0,0,cv.width,cv.height);errD=t('modelUnavailable');stKey='err';gaitStatusKey='gaitModelUnavailable';renderGait();stat();return}const lm=res&&res.landmarks&&res.landmarks[0];observeGait(lm,n);
 if(!lm){person=false;stKey='none';cx.clearRect(0,0,cv.width,cv.height);stat();return}
-const a=liveAngles(lm);if(!a){person=false;stKey='none';stat();return}person=true;stKey='sim';Object.assign(ang,a);drawLive(lm);render()}
+const a=liveAngles(lm);if(!a){person=false;stKey='none';stat();return}observeRepetition(a,n);person=true;stKey='sim';Object.assign(ang,a);drawLive(lm);render()}
+$('#gaitReset').onclick=resetGait;$('#gaitMovement').onchange=resetGait;
 setInterval(()=>{if(!person||R.c<4)return;expo++;const m=Math.floor(expo/60),s=expo%60;$('#skExpT').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('#skExpBar').style.width=Math.min(100,expo/72)+'%'},1000);
 $('#skCam').onclick=()=>live||starting?stopLive():startLive();$('#skLoad').onchange=render;
 window.addEventListener('app:language-change',i18n);build();i18n();
