@@ -59,6 +59,7 @@ assert.ok(!/\b(XMLHttpRequest|WebSocket|EventSource|navigator\.bluetooth|request
 assert.ok(!/<(?:img|iframe|audio)[^>]+(?:src|srcset)=/i.test(html), 'no external media embeds');
 assert.ok(!/fetch\s*\(/i.test(vision), 'app code must not upload video frames');
 assert.ok(/navigator\.mediaDevices\.getUserMedia/.test(vision), 'camera is requested by the vision module');
+assert.ok(/classList\.toggle\('is-live', Boolean\(stream\)\)/.test(vision) && /#visionStage canvas\{z-index:1;background:transparent;pointer-events:none\}/.test(html), 'the main camera preview is visible as soon as its stream exists, independent of inference');
 assert.ok(/cameraPanel\.open = true/.test(vision) && /cameraPanel\.scrollIntoView/.test(vision), 'the rehab camera button opens and reveals the live-preview panel');
 assert.ok(/let previewOnly = false/.test(vision) && /stage === 'model' && stream && cameraStream === stream[\s\S]*previewOnly = true[\s\S]*setStatus\('visionPreviewOnly'\)/.test(vision), 'model-load failures preserve the user-opened camera preview and stop control');
 assert.ok(dictionaries.zh.visionPreviewOnly && dictionaries.en.visionPreviewOnly && dictionaries.ko.visionPreviewOnly, 'preview-only state is localized');

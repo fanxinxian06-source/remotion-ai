@@ -71,7 +71,7 @@ function updateControls() {
   startLabel.textContent = translate(active ? 'visionStop' : 'visionStart');
   stopButton.disabled = !active;
   consoleEl.classList.toggle('is-running', running);
-  consoleEl.classList.toggle('is-live', Boolean(stream && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA));
+  consoleEl.classList.toggle('is-live', Boolean(stream));
 }
 
 function refreshLocalizedState() {
