@@ -35,6 +35,7 @@ const pulseCtx = pulseCanvas.getContext('2d', { willReadFrequently: true });
 
 let running = false;
 let starting = false;
+let previewOnly = false;
 let generation = 0;
 let stream = null;
 let ort = null;
@@ -63,9 +64,9 @@ function setStatus(key) {
 }
 
 function updateControls() {
-  const active = starting || running;
+  const active = starting || running || previewOnly;
   facingSelect.disabled = active;
-  startButton.setAttribute('aria-pressed', String(running));
+  startButton.setAttribute('aria-pressed', String(running || previewOnly));
   startLabel.dataset.i = active ? 'visionStop' : 'visionStart';
   startLabel.textContent = translate(active ? 'visionStop' : 'visionStart');
   stopButton.disabled = !active;
@@ -76,6 +77,7 @@ function updateControls() {
 function refreshLocalizedState() {
   if (running) setStatus('visionRunning');
   else if (starting) setStatus('visionLoading');
+  else if (previewOnly) setStatus('visionPreviewOnly');
   else setStatus('visionOff');
   if (faceState.dataset.i) faceState.textContent = translate(faceState.dataset.i);
   if (pulseQuality.dataset.i) pulseQuality.textContent = translate(pulseQuality.dataset.i);
@@ -420,7 +422,7 @@ function releaseModels() {
 
 function stopVision(errorKey = null) {
   generation++;
-  running = false; starting = false; frameBusy = false;
+  running = false; starting = false; previewOnly = false; frameBusy = false;
   stopMedia(stream); stream = null; video.srcObject = null;
   releaseModels(); tracks = []; nextTrackId = 1; lastVideoTime = -1;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -435,9 +437,10 @@ function stopVision(errorKey = null) {
 
 async function startVision() {
   const token = ++generation;
-  starting = true; errorEl.hidden = true; tracks = []; nextTrackId = 1;
+  starting = true; previewOnly = false; errorEl.hidden = true; tracks = []; nextTrackId = 1;
   setStatus('visionStarting'); updateControls();
   let cameraStream = null;
+  let stage = 'camera';
   try {
     if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error('secure'), { code: 'secure' });
     cameraStream = await navigator.mediaDevices.getUserMedia({
@@ -452,7 +455,7 @@ async function startVision() {
     }
     stream = cameraStream; video.srcObject = stream; await video.play();
     consoleEl.classList.add('is-live');
-    setStatus('visionLoading'); updateControls();
+    stage = 'model'; setStatus('visionLoading'); updateControls();
     const loaded = await loadModels(token);
     if (!loaded || token !== generation) { stopMedia(cameraStream); return; }
     yoloSession = loaded.yolo; poseLandmarker = loaded.pose; faceDetector = loaded.face;
@@ -462,7 +465,7 @@ async function startVision() {
     requestAnimationFrame(() => renderLoop(token));
     requestAnimationFrame(() => pulseLoop(token));
   } catch (error) {
-    stopMedia(cameraStream);
+    if (token !== generation) { stopMedia(cameraStream); return; }
     const key = error?.code === 'secure' ? 'visionSecureError'
       : error?.code === 'facing-unsupported' || ((error?.name === 'OverconstrainedError' || error?.name === 'ConstraintNotSatisfiedError') && error?.constraint === 'facingMode') ? 'visionFacingUnsupported'
       : error?.name === 'NotAllowedError' ? 'visionCameraDenied'
@@ -471,12 +474,27 @@ async function startVision() {
       : error?.name === 'AbortError' ? 'visionCameraUnavailable'
       : error?.name === 'OverconstrainedError' || error?.name === 'ConstraintNotSatisfiedError' ? 'visionCameraConstraint'
       : stream ? 'visionModelError' : 'visionCameraMissing';
+    if (stage === 'model' && stream && cameraStream === stream) {
+      running = false; starting = false; previewOnly = true; frameBusy = false;
+      consoleEl.classList.add('is-live');
+      errorEl.hidden = false; errorEl.textContent = translate(key);
+      setStatus('visionPreviewOnly'); updateControls();
+      return;
+    }
+    stopMedia(cameraStream);
     stopVision(key);
   }
 }
 
 startButton.addEventListener('click', () => {
-  if (starting || running) stopVision();
+  if (document.documentElement.classList.contains('rehab-only')) {
+    const cameraPanel = $('yoloBox');
+    if (cameraPanel) {
+      cameraPanel.open = true;
+      cameraPanel.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+  }
+  if (starting || running || previewOnly) stopVision();
   else startVision();
 });
 stopButton.addEventListener('click', () => stopVision());
