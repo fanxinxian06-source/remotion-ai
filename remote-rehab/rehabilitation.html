@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="《AI康复实训及远程康复与数字治疗设备》课程项目概念演示：以远程康复训练为中心，摄像头仅在用户主动授权后用于本地预览与动作关键点演示。">
+<title>远程康复 · ReMotion AI</title>
+<style>
+:root{color-scheme:light;--ink:#16324c;--muted:#60788e;--line:#d7e3ed;--teal:#087f78;--navy:#102b46;--bg:#f4f8fb}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI","Microsoft Yahei",sans-serif}
+a{color:inherit}
+.topbar{min-height:64px;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,4vw,36px);background:#fff;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800}
+.mark{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,#35cdbb,#59a9e9);color:#07314a;font-size:17px}
+.topbar small{display:block;color:var(--muted);font-size:11px;font-weight:500}
+.nav{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nav a{padding:8px 11px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-size:12px;font-weight:700}
+.nav a[aria-current=page]{background:#e8f7f4;color:var(--teal);border-color:#a6ddd5}
+main{max-width:1440px;margin:0 auto;padding:24px clamp(12px,3vw,32px) 32px}
+.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;margin-bottom:16px}
+.intro-copy{max-width:760px}
+.eyebrow{color:var(--teal);font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+h1{margin:7px 0 8px;font-size:clamp(25px,4vw,40px);line-height:1.12;letter-spacing:-.03em}
+.lead{margin:0;color:var(--muted);max-width:760px}
+.course{flex:0 0 auto;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--muted);font-size:11px}
+.notice{margin:14px 0;padding:11px 14px;border:1px solid #e8d59f;border-left:4px solid #d59a28;border-radius:9px;background:#fff9e9;color:#72531e;font-size:12px}
+.frame-wrap{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 8px 28px #15344b0c}
+iframe{display:block;width:100%;height:650px;min-height:650px;border:0;background:#f4f7fa}
+.privacy{margin:10px 2px 0;color:var(--muted);font-size:11px}
+@media(max-width:700px){.topbar{align-items:flex-start;flex-wrap:wrap}.nav{width:100%;margin-left:0}.nav a{flex:1;text-align:center}.intro{display:block}.course{display:inline-block;margin-top:12px}main{padding-top:17px}iframe{min-height:620px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <a class="brand" href="rehabilitation.html" aria-label="远程康复首页">
+  <span class="mark" aria-hidden="true">R</span>
+  <span>ReMotion AI<small>远程康复演示</small></span>
+ </a>
+ <nav class="nav" aria-label="项目页面">
+  <a href="rehabilitation.html" aria-current="page">远程康复</a>
+  <a href="industry-safety.html">产业安全独立页面 ↗</a>
+  <a href="split.html">原始分屏</a>
+ </nav>
+</header>
+<main>
+ <section class="intro" aria-labelledby="page-title">
+  <div class="intro-copy">
+   <div class="eyebrow">Rehabilitation first · Concept demonstration</div>
+   <h1 id="page-title">远程康复训练与数字治疗设备</h1>
+   <p class="lead">围绕远程康复训练过程、动作观察与康复专业人员复核展开。</p>
+  </div>
+  <div class="course">课程项目：《AI康复实训及远程康复与数字治疗设备》</div>
+ </section>
+ <p class="notice" role="note">课程项目概念演示：页面中的训练记录、设备状态和生理数值均为合成示例，并非真实患者、课程实测或临床结果。摄像头默认关闭；只有点击各演示中的启动按钮才会请求权限，视频仅在浏览器本地处理，不录制、不上传。骨骼关键点、角度评分与脉搏估算仅作技术演示，不是康复评估或医疗建议。</p>
+ <section class="frame-wrap" aria-label="远程康复交互演示">
+  <iframe title="远程康复训练与摄像头本地演示" src="index.html?edge=1&amp;full=1&amp;view=rehab" allow="camera"></iframe>
+ </section>
+ <p class="privacy">如摄像头不可用，可继续浏览合成训练演示；需通过 HTTPS 或 localhost 打开摄像头功能。可在内嵌页面中随时停止摄像头。</p>
+</main>
+<script>
+const rehabFrame = document.querySelector('.frame-wrap iframe');
+function resizeRehabFrame() {
+ const doc = rehabFrame.contentDocument;
+ if (!doc) return;
+ const height = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight, 650) + 2;
+ if (Math.abs(parseFloat(rehabFrame.style.height || '0') - height) > 1) rehabFrame.style.height = `${height}px`;
+}
+rehabFrame.addEventListener('load', () => {
+ resizeRehabFrame();
+ if (window.ResizeObserver) new ResizeObserver(resizeRehabFrame).observe(rehabFrame.contentDocument.documentElement);
+});
+window.addEventListener('resize', resizeRehabFrame);
+</script>
+</body>
+</html>
